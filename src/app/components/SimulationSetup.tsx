@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, FlaskConical, X, ChevronLeft } from "lucide-react";
 import { useSimulation } from "../../context/SimulationContext";
+import { getScenarioContext } from "../../data/scenarioData";
 
 interface SimulationSetupProps {
   onNavigate: (page: string) => void;
