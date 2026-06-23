@@ -2,11 +2,14 @@ import { useState, useEffect } from "react";
 import { Clock, Save, Send, ChevronDown, ChevronUp, AlertTriangle, Users, Target, FlaskConical } from "lucide-react";
 import { useSimulation } from "../../context/SimulationContext";
 import type { SectionId } from "../../types/evaluation";
+import { getSampleResponse, hasSampleResponses } from "../../data/sampleResponses";
+import { ChevronLeft } from "lucide-react";
 
 interface ScenarioWorkspaceProps {
   onNavigate: (page: string) => void;
 }
 
+const AUTOSAVE_KEY = "strategylab_draft";
 
 const sections: { id: SectionId; label: string; placeholder: string; color: string }[] = [
   { id: "diagnosis", label: "Diagnosis", placeholder: "What is the core problem? How do you frame it? What does the data tell you — and what gaps does it leave? Don't just restate the brief. Diagnose.", color: "#3b82f6" },
@@ -42,16 +45,13 @@ export function ScenarioWorkspace({ onNavigate }: ScenarioWorkspaceProps) {
     submitForEvaluation,
   } = useSimulation();
 
- 
-
   if (!contextScenario) {
-  onNavigate("setup");
-  return null;
-}
-const activeScenario = contextScenario;
+    onNavigate("setup");
+    return null;
+  }
 
-  // Merge setup context labels into the scenario display (company/role/objective/difficulty
-  // come from setup; the rest comes from the scenario object itself)
+  const activeScenario = contextScenario;
+
   const displayCompany = setup?.company ?? activeScenario.company;
   const displayRole = setup?.role ?? activeScenario.role;
   const displayObjective = setup?.objective ?? activeScenario.objective;
@@ -68,6 +68,26 @@ const activeScenario = contextScenario;
   });
   const [activeSection, setActiveSection] = useState<SectionId>("diagnosis");
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [saveConfirmed, setSaveConfirmed] = useState(false);
+  const [showSample, setShowSample] = useState<SectionId | null>(null);
+
+  // Load saved draft on mount
+  useEffect(() => {
+    const saved = localStorage.getItem(AUTOSAVE_KEY);
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        Object.entries(parsed).forEach(([key, value]) => {
+          if (typeof value === "string") setResponse(key as SectionId, value);
+        });
+      } catch {}
+    }
+  }, []);
+
+  // Save responses to localStorage whenever they change
+  useEffect(() => {
+    localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(responses));
+  }, [responses]);
 
   const wordCount = Object.values(responses).join(" ").split(/\s+/).filter(Boolean).length;
   const completedSections = sections.filter((s) => (responses[s.id] || "").trim().length > 50).length;
@@ -75,18 +95,23 @@ const activeScenario = contextScenario;
   const toggleInfo = (key: string) => setExpandedInfo((prev) => ({ ...prev, [key]: !prev[key] }));
 
   const handleSubmit = async () => {
-    // Guard: at least one section must have meaningful content
     const hasContent = sections.some((s) => (responses[s.id] || "").trim().length > 20);
     if (!hasContent) {
       setSubmitError("Write at least one section before submitting.");
       return;
     }
     setSubmitError(null);
-    // submitForEvaluation navigates to evaluation page then calls the API
+    localStorage.removeItem(AUTOSAVE_KEY);
+    const attemptKey = `${activeScenario.company.toLowerCase()}-${activeScenario.objective.toLowerCase()}`;
+  const existing = JSON.parse(localStorage.getItem("strategylab_attempted") ?? "[]");
+  if (!existing.includes(attemptKey)) {
+    localStorage.setItem("strategylab_attempted", JSON.stringify([...existing, attemptKey]));
+}
     await submitForEvaluation();
   };
 
   const isSubmitting = evaluationStatus === "loading";
+  const hasSamples = hasSampleResponses(displayCompany, displayObjective ?? "");
 
   return (
     <div style={{ background: "var(--background)", minHeight: "100vh", color: "var(--foreground)", fontFamily: "'Inter', sans-serif", display: "flex", flexDirection: "column" }}>
@@ -97,14 +122,29 @@ const activeScenario = contextScenario;
         style={{ borderColor: "var(--border)", background: "var(--card)" }}
       >
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2">
-            <FlaskConical size={14} style={{ color: "var(--primary)" }} />
-            <span style={{ fontSize: "13.5px", fontWeight: 600 }}>{displayCompany}</span>
-            <span style={{ color: "var(--muted-foreground)", fontSize: "13px" }}>·</span>
-            <span style={{ fontSize: "13px", color: "var(--muted-foreground)" }}>{activeScenario.title}</span>
-          </div>
-        </div>
-
+  <button
+    onClick={() => {
+      if (window.confirm("Go back to setup? Your draft is auto-saved.")) {
+        onNavigate("setup");
+      }
+    }}
+    className="flex items-center gap-1 transition-colors"
+    style={{ color: "var(--muted-foreground)", fontSize: "13px", background: "none", border: "none", cursor: "pointer" }}
+    onMouseEnter={(e) => (e.currentTarget.style.color = "var(--foreground)")}
+    onMouseLeave={(e) => (e.currentTarget.style.color = "var(--muted-foreground)")}
+  >
+    <ChevronLeft size={14} />
+    Back
+  </button>
+  <div className="w-px h-4" style={{ background: "var(--border)" }} />
+  <div className="flex items-center gap-2">
+    <FlaskConical size={14} style={{ color: "var(--primary)" }} />
+    <span style={{ fontSize: "13.5px", fontWeight: 600 }}>{displayCompany}</span>
+    <span style={{ color: "var(--muted-foreground)", fontSize: "13px" }}>·</span>
+    <span style={{ fontSize: "13px", color: "var(--muted-foreground)" }}>{activeScenario.title}</span>
+  </div>
+</div>
+        
         <div className="flex items-center gap-5">
           {/* Section progress */}
           <div className="hidden md:flex items-center gap-2">
@@ -137,21 +177,22 @@ const activeScenario = contextScenario;
             </span>
           </button>
 
-          {/* Save Draft — no-op UI button, kept for visual fidelity */}
+          {/* Save Draft */}
           <button
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border transition-colors"
-            style={{ borderColor: "var(--border)", color: "var(--muted-foreground)", fontSize: "13px" }}
-            onMouseEnter={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.color = "var(--foreground)";
-              (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(255,255,255,0.15)";
+            onClick={() => {
+              localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(responses));
+              setSaveConfirmed(true);
+              setTimeout(() => setSaveConfirmed(false), 2000);
             }}
-            onMouseLeave={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.color = "var(--muted-foreground)";
-              (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--border)";
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border transition-colors"
+            style={{
+              borderColor: saveConfirmed ? "rgba(34,197,94,0.4)" : "var(--border)",
+              color: saveConfirmed ? "#22c55e" : "var(--muted-foreground)",
+              fontSize: "13px",
             }}
           >
             <Save size={13} />
-            Save Draft
+            {saveConfirmed ? "Saved!" : "Save Draft"}
           </button>
 
           {/* Submit */}
@@ -368,9 +409,21 @@ const activeScenario = contextScenario;
                     <div className="w-2 h-6 rounded-full" style={{ background: s.color }} />
                     <h3 style={{ fontSize: "18px", fontWeight: 700, letterSpacing: "-0.02em" }}>{s.label}</h3>
                   </div>
-                  <span style={{ fontSize: "11.5px", fontFamily: "'JetBrains Mono', monospace", color: "var(--muted-foreground)" }}>
-                    {(responses[s.id] || "").split(/\s+/).filter(Boolean).length} words
-                  </span>
+                  <div className="flex items-center gap-3">
+  {hasSamples && (
+    <button
+      onClick={() => setShowSample(s.id)}
+      style={{ fontSize: "12px", color: "var(--primary)", background: "none", border: "none", cursor: "pointer", fontFamily: "'JetBrains Mono', monospace" }}
+      onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.7")}
+      onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+    >
+      See example →
+    </button>
+  )}
+  <span style={{ fontSize: "11.5px", fontFamily: "'JetBrains Mono', monospace", color: "var(--muted-foreground)" }}>
+    {(responses[s.id] || "").split(/\s+/).filter(Boolean).length} words
+  </span>
+</div>
                 </div>
                 <textarea
                   value={responses[s.id] || ""}
@@ -445,6 +498,60 @@ const activeScenario = contextScenario;
           })}
         </div>
       </div>
+      {/* Sample Response Modal */}
+{showSample && (
+  <div
+    className="fixed inset-0 z-50 flex items-center justify-center p-6"
+    style={{ background: "rgba(0,0,0,0.7)", backdropFilter: "blur(4px)" }}
+    onClick={() => setShowSample(null)}
+  >
+    <div
+      className="relative rounded-xl border overflow-hidden"
+      style={{ background: "var(--card)", borderColor: "var(--border)", maxWidth: "680px", width: "100%", maxHeight: "80vh", display: "flex", flexDirection: "column" }}
+      onClick={(e) => e.stopPropagation()}
+    >
+      {/* Modal header */}
+      <div className="flex items-center justify-between px-6 py-4 border-b flex-shrink-0" style={{ borderColor: "var(--border)" }}>
+        <div>
+          <div style={{ fontSize: "13px", fontWeight: 600, color: "var(--foreground)" }}>
+            Example Response · {sections.find(s => s.id === showSample)?.label}
+          </div>
+          <div style={{ fontSize: "11.5px", color: "var(--muted-foreground)", marginTop: "2px" }}>
+            Spotify · Retention · Beginner · Product Manager
+          </div>
+        </div>
+        <button
+          onClick={() => setShowSample(null)}
+          style={{ color: "var(--muted-foreground)", fontSize: "18px", lineHeight: 1, background: "none", border: "none", cursor: "pointer" }}
+        >
+          ✕
+        </button>
+      </div>
+      {/* Modal body */}
+      <div className="overflow-y-auto px-6 py-5 flex-1">
+        {(() => {
+          const sample = getSampleResponse(displayCompany, displayObjective ?? "", showSample);
+          if (!sample) return (
+            <p style={{ fontSize: "14px", color: "var(--muted-foreground)" }}>
+              No sample available for this scenario yet.
+            </p>
+          );
+          return (
+            <div style={{ fontSize: "14px", lineHeight: "1.75", color: "var(--muted-foreground)", whiteSpace: "pre-wrap" }}>
+              {sample}
+            </div>
+          );
+        })()}
+      </div>
+      {/* Modal footer */}
+      <div className="px-6 py-4 border-t flex-shrink-0" style={{ borderColor: "var(--border)", background: "rgba(0,0,0,0.2)" }}>
+        <p style={{ fontSize: "12px", color: "var(--muted-foreground)" }}>
+          This is one strong approach — not the only correct answer. Use it to calibrate your own reasoning.
+        </p>
+      </div>
+    </div>
+  </div>
+)}
     </div>
   );
 }

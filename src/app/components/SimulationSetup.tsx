@@ -15,14 +15,22 @@ const roles = [
   { id: "strategy", label: "Strategy Lead", desc: "Corporate strategy and portfolio tradeoffs" },
 ];
 
-const companies = [
-  { id: "spotify", label: "Spotify", industry: "Entertainment" },
-  { id: "airbnb", label: "Airbnb", industry: "Marketplace" },
-  { id: "uber", label: "Uber", industry: "Mobility" },
-  { id: "tesla", label: "Tesla", industry: "Automotive / AI" },
+const companies: { id: string; label: string; industry: string }[] = [
+  { id: "spotify",  label: "Spotify",  industry: "Music / Audio" },
+  { id: "netflix",  label: "Netflix",  industry: "Streaming" },
+  { id: "airbnb",   label: "Airbnb",   industry: "Marketplace" },
+  { id: "uber",     label: "Uber",     industry: "Mobility" },
+  { id: "doordash", label: "DoorDash", industry: "Food Delivery" },
+  { id: "google",   label: "Google",   industry: "Search / Ads" },
+  { id: "meta",     label: "Meta",     industry: "Social Media" },
+  { id: "amazon",   label: "Amazon",   industry: "E-Commerce / Cloud" },
   { id: "linkedin", label: "LinkedIn", industry: "Professional Network" },
-  { id: "stripe", label: "Stripe", industry: "Fintech" },
-  { id: "palantir", label: "Palantir", industry: "Enterprise Software" },
+  { id: "stripe",   label: "Stripe",   industry: "Fintech" },
+  { id: "shopify",  label: "Shopify",  industry: "E-Commerce SaaS" },
+  { id: "figma",    label: "Figma",    industry: "Design Tools" },
+  { id: "notion",   label: "Notion",   industry: "Productivity" },
+  { id: "duolingo", label: "Duolingo", industry: "EdTech" },
+  { id: "tesla",    label: "Tesla",    industry: "Automotive / AI" },
 ];
 
 const objectives = [
@@ -89,15 +97,85 @@ const previewScenarios: Record<string, Record<string, string>> = {
     trust: "A major fraud incident has shaken confidence among enterprise prospects. Three RFPs were lost in Q3 citing security concerns.",
     expansion: "Stripe is entering Japan. The regulatory environment is complex and the local players (Square, PayPay) are entrenched.",
   },
-  palantir: {
-    growth: "Palantir's commercial growth has slowed to 18% YoY as AI competitors commoditize data platforms. What's the differentiated growth strategy?",
-    retention: "Government contracts represent 54% of Palantir's revenue. Two major contracts are up for renewal with a new administration. What's the retention strategy?",
-    monetization: "Palantir AIP has strong usage but weak pricing power. Customers are treating it as an add-on rather than a platform. Fix the monetization architecture.",
-    marketplace: "Enterprise customers use 2 of 8 Palantir modules on average. Expansion revenue is far below potential.",
-    trust: "Palantir's association with controversial government surveillance programs is damaging commercial sales in the EU. How do you manage this?",
-    expansion: "Palantir is building a healthcare vertical. The data governance requirements are complex and the sales cycle is 18+ months.",
+  netflix: {
+    growth: "Netflix's subscriber growth has slowed post-password sharing crackdown. The one-time lift is exhausted. What's the next growth vector?",
+    retention: "Monthly churn spiked 4.1% after the latest price increase. Content spend is locked for 18 months. Fix the retention problem within current constraints.",
+    monetization: "Ad tier CPM is 36% below target. Gaming generates $0 revenue. The monetization architecture needs a rethink.",
+    marketplace: "Netflix has no creator marketplace. Content hit rate is 12%. How do you fix the supply side without opening to UGC?",
+    trust: "Four brand safety incidents in 12 months have caused 8 advertiser pullbacks on the ad tier. Define the trust strategy.",
+    expansion: "Netflix India has 9M subscribers despite $400M in local content investment. Hotstar has 54% market share. What's the play?",
+  },
+  doordash: {
+    growth: "US market share is near ceiling at 67%. International CAC is 2.8x domestic. Identify the next growth vector.",
+    retention: "DashPass 12-month retention is 62% and declining. 38% of non-members churn quarterly. Fix the membership value loop.",
+    monetization: "Blended take rate has been flat for 2 years. Ads attach rate is 28%. Identify the highest-leverage monetization lever.",
+    marketplace: "Ghost kitchen listings are up 80% YoY with 3.2x the complaint rate of real restaurants. Fix the marketplace quality problem.",
+    trust: "Dasher injury rate is 2x the industry average. Regulatory fines are growing. Define the trust strategy across all stakeholders.",
+    expansion: "DoorDash has 18% market share in Japan vs Uber Eats at 61%. The US playbook isn't working. What's the Japan strategy?",
+  },
+  google: {
+    growth: "Search query growth is 2% YoY. AI Overviews reduce click-through. LLM competitors are taking query share. What's the growth thesis?",
+    retention: "Google Workspace SMB churn is 18% annually — 4 points above last year. Microsoft 365 + Copilot is the primary destination. Fix it.",
+    monetization: "80% of revenue comes from Search ads. AI transition is compressing CTR. Propose a monetization strategy for the next 3 years.",
+    marketplace: "Play Store take rate is under antitrust pressure. Developer NPS is 38. Define the marketplace strategy under regulatory constraint.",
+    trust: "Antitrust findings in the US and EU are constraining product decisions. Publisher traffic is declining due to AI Overviews. Manage the trust deficit.",
+    expansion: "India search share is 97% but Cloud share is 28% and CCI is actively investigating. Define the India strategy across both businesses.",
+  },
+  meta: {
+    growth: "18-24 Facebook engagement is flat. Reality Labs loses $16B/year. Reels is growing but Threads has stalled. What's the 3-year growth vector?",
+    retention: "18-24 feed time spent is down 12% YoY. Reels completion rate is 41%. TikTok is winning this demographic. Fix the retention problem.",
+    monetization: "WhatsApp has 2B+ users and $2B revenue. Messenger has 600M users and $0 revenue. Define the messaging monetization strategy.",
+    marketplace: "Facebook Marketplace has $40B+ GMV and $0 direct revenue. Define the monetization model without triggering a seller exodus.",
+    trust: "Meta's public trust score is 38/100. Teen safety issues are regulatory lightning rods. Advertiser brand safety is declining. What's the strategy?",
+    expansion: "India has 400M DAU and $10 ARPU vs $41 globally. WhatsApp Pay has 4% adoption vs PhonePe and GPay. Define the India monetization path.",
+  },
+  amazon: {
+    growth: "Prime member growth is flat. AWS faces Azure competition on AI workloads. Healthcare and grocery haven't scaled. What's the next growth phase?",
+    retention: "Prime churn spiked after the price increase to $139. 12M members have lapsed. Identify the retention strategy without another price cut.",
+    monetization: "Advertising is the highest-margin segment at $47B. Seller take rate is 34% and near ceiling. What's the monetization architecture for the next 2 years?",
+    marketplace: "Counterfeits and Buy Box favoritism are under FTC scrutiny. Seller dispute resolution takes 18 days. Fix the marketplace governance.",
+    trust: "Warehouse injury rate is 2x industry average. Brand trust score has dropped 9 points in 3 years. Define the trust strategy across labor and consumers.",
+    expansion: "Amazon India has 26% market share despite $6.5B invested. Flipkart has 48%. FDI rules restrict direct inventory. What's the path forward?",
+  },
+  shopify: {
+    growth: "Year 1 merchant churn is 38%. GMV per merchant is growing only 3% YoY. Enterprise Plus is accelerating but SMB is the leaky bucket.",
+    retention: "39% of new merchants never make their first sale. 30-day activation rate is 44%. Fix the onboarding and retention problem at SMB scale.",
+    monetization: "Merchant Solutions is 75% of revenue and growing 30% YoY. Shopify Payments isn't available in most SEA and LatAm markets. What's next?",
+    marketplace: "8,000+ apps with mixed quality. Take rate dropped from 30% to 20%. Top apps have leverage. Define the ecosystem strategy.",
+    trust: "Brand impersonation stores are up 34% YoY. Consumer trust in Shopify stores is declining. Chargeback costs are rising. Fix the platform trust problem.",
+    expansion: "International is 28% of revenue but cross-border payment success is only 81%. Local payment methods are a gap in SEA and LatAm. Define the strategy.",
+  },
+  figma: {
+    growth: "Adobe acquisition was blocked. Dev Mode is new with 18% attach rate. Enterprise is growing 60% YoY. What's the independent growth path?",
+    retention: "NRR is 140%+ and enterprise churn is 4%. Framer is winning motion design segments. AI tools are threatening early-stage design. What's at risk?",
+    monetization: "Enterprise ARPU is flat. Dev Mode attach is 18%. FigJam attach is 28%. Plugin marketplace generates $0. Define the monetization expansion.",
+    marketplace: "20M+ plugin installs. $0 marketplace revenue. 4,000+ developers with no monetization path. Build the marketplace business.",
+    trust: "EU data residency is blocking 12% of enterprise deals. Plugin security incidents are creating concern. Define the enterprise trust strategy.",
+    expansion: "APAC is 12% of ARR but growing 48% YoY. Japan enterprise win rate is 34%. PLG motion doesn't translate to Japan procurement. Fix the GTM.",
+  },
+  notion: {
+    growth: "Solo user churn is 28% annually. Enterprise is growing 60% YoY. Notion AI attach rate is 18%. What's the primary growth lever?",
+    retention: "Solo users who don't use databases churn within 3 months. Weekly active rate for solo users is 44%. Fix the activation and retention problem.",
+    monetization: "AI add-on is $8/mo with 18% attach. Microsoft Copilot bundles AI at $30/mo all-in. The pricing architecture is creating friction.",
+    marketplace: "5M+ template downloads. $0 creator revenue. 80+ integrations but most are read-only. Build the Notion marketplace strategy.",
+    trust: "EU data residency blocks 12% of enterprise deals. Notion AI uses OpenAI which raises enterprise data concerns. Define the trust strategy.",
+    expansion: "Japan has 500K users and 80% YoY growth but only 8 enterprise deals closed. PLG works for individuals but not enterprise procurement. Fix it.",
+  },
+  duolingo: {
+    growth: "DAU is up 62% YoY but Duolingo Max attach is 4%. Math and Music apps have small user bases. What's the growth strategy beyond language?",
+    retention: "D30 retention drops to 41% after a streak break. Super churn accelerates after language milestones. Build retention beyond the streak mechanic.",
+    monetization: "Super conversion is flat at 8% despite 62% DAU growth. Max is $29.99/mo with 4% attach. The monetization architecture isn't converting.",
+    marketplace: "500K teachers use Duolingo for Schools for free. No creator marketplace exists. italki owns the tutor marketplace. Define Duolingo's play.",
+    trust: "Duolingo English Test has an estimated 3-5% cheating rate. Universities are questioning DET validity. Define the test integrity strategy.",
+    expansion: "India has 3.2M DAU growing 88% YoY but 2% Super conversion vs 8% globally. BYJU's has deeper local credibility. Define the India strategy.",
   },
 };
+
+const [attemptedScenarios, setAttemptedScenarios] = useState<string[]>(() => {
+  try {
+    return JSON.parse(localStorage.getItem("strategylab_attempted") ?? "[]");
+  } catch { return []; }
+});
 
 export function SimulationSetup({ onNavigate }: SimulationSetupProps) {
   const { setSetup, setScenario, clearResponses } = useSimulation();
@@ -136,20 +214,27 @@ export function SimulationSetup({ onNavigate }: SimulationSetupProps) {
       difficulty: difficultyLabel,
   });
      
-    setScenario({
-    company: companyLabel,
-    role: roleLabel,
-    objective: objectiveLabel,
-    difficulty: difficultyLabel,
-    time: minutes,
-    title: `${companyLabel} · ${objectiveLabel}`,
-    description: previewText ?? "",
-    context: { financials: [], metrics: [] },
-    constraints: [],
-    stakeholders: [],
-    objectives: [],
-  });
+    const scenarioContext = getScenarioContext(companyLabel, objectiveLabel);
 
+    setScenario({
+      company: companyLabel,
+      role: roleLabel,
+      objective: objectiveLabel,
+      difficulty: difficultyLabel,
+      time: minutes,
+      title: `${companyLabel} · ${objectiveLabel}`,
+      description: previewText ?? "",
+      context: scenarioContext.context,
+      constraints: scenarioContext.constraints,
+      stakeholders: scenarioContext.stakeholders,
+      objectives: scenarioContext.objectives,
+});
+  const key = `${selectedCompany}-${selectedObjective}`;
+if (!attemptedScenarios.includes(key)) {
+  const updated = [...attemptedScenarios, key];
+  setAttemptedScenarios(updated);
+  localStorage.setItem("strategylab_attempted", JSON.stringify(updated));
+}
   onNavigate("simulation");
 };
 
@@ -240,7 +325,12 @@ export function SimulationSetup({ onNavigate }: SimulationSetupProps) {
                   }}
                 >
                   <div style={{ fontSize: "13px", fontWeight: 500, color: "var(--foreground)" }}>{c.label}</div>
-                  <div style={{ fontSize: "10.5px", color: "var(--muted-foreground)" }}>{c.industry}</div>
+<div style={{ fontSize: "10.5px", color: "var(--muted-foreground)" }}>{c.industry}</div>
+{selectedObjective && attemptedScenarios.includes(`${c.id}-${selectedObjective}`) && (
+  <div style={{ fontSize: "9px", color: "#22c55e", fontFamily: "'JetBrains Mono', monospace", marginTop: "2px", letterSpacing: "0.05em" }}>
+    ATTEMPTED
+  </div>
+)}
                 </button>
               ))}
             </div>
